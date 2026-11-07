@@ -1,0 +1,753 @@
+﻿<title>BudgetPilot Action Card</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --page: #f2f4f1; --surface: #fcfcfb; --surface-2: #f7f8f6;
+  --ink: #101a15; --ink-2: #4b5650; --muted: #7f8883; --grid: #e2e5e0; --axis: #c2c8c3;
+  --border: rgba(16, 26, 21, .11); --accent: #17493d; --accent-ink: #ffffff; --accent-soft: #e2ede8;
+  --c-google: #2a78d6; --c-meta: #eb6834; --c-tiktok: #1baf7a; --c-brand: #aeb3af;
+  --c-claim: #4a3aa7; --c-truth: #101a15;
+  --good: #0ca30c; --good-ink: #006300; --good-bg: #e5f3e3;
+  --warn: #fab219; --warn-ink: #7a5200; --warn-bg: #fcf1d8;
+  --serious: #ec835a; --crit: #d03b3b; --crit-ink: #a82828; --crit-bg: #fbe8e6;
+  --info: #2a78d6; --info-ink: #1c5cab; --info-bg: #e5eefa;
+  --sans: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0e1311; --surface: #171e1b; --surface-2: #1c2521;
+    --ink: #eef2ef; --ink-2: #b9c2bd; --muted: #87908b; --grid: #27302c; --axis: #3a4540;
+    --border: rgba(255, 255, 255, .10); --accent: #8fd1bd; --accent-ink: #0e1311; --accent-soft: #1f302a;
+    --c-google: #3987e5; --c-meta: #d95926; --c-tiktok: #199e70; --c-brand: #5d6561;
+    --c-claim: #9085e9; --c-truth: #eef2ef;
+    --good-ink: #4cc94c; --good-bg: #16301a; --warn-ink: #f5c04a; --warn-bg: #33290f;
+    --crit-ink: #f08a86; --crit-bg: #3a1c1b; --info-ink: #8cb8f0; --info-bg: #182a40;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0e1311; --surface: #171e1b; --surface-2: #1c2521;
+  --ink: #eef2ef; --ink-2: #b9c2bd; --muted: #87908b; --grid: #27302c; --axis: #3a4540;
+  --border: rgba(255, 255, 255, .10); --accent: #8fd1bd; --accent-ink: #0e1311; --accent-soft: #1f302a;
+  --c-google: #3987e5; --c-meta: #d95926; --c-tiktok: #199e70; --c-brand: #5d6561;
+  --c-claim: #9085e9; --c-truth: #eef2ef;
+  --good-ink: #4cc94c; --good-bg: #16301a; --warn-ink: #f5c04a; --warn-bg: #33290f;
+  --crit-ink: #f08a86; --crit-bg: #3a1c1b; --info-ink: #8cb8f0; --info-bg: #182a40;
+}
+* { box-sizing: border-box; }
+body { background: var(--page); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 0 56px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h2 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+h3 { font-size: 15px; font-weight: 600; }
+p { margin: 0; }
+.sub { color: var(--ink-2); max-width: 70ch; margin-top: 4px; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: .01em; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* top bar */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-block: 12px; }
+.mark { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: -.01em; }
+.mark svg { width: 22px; height: 22px; }
+.crumb { color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 12px; flex: 1; min-width: 200px; }
+.crumb b { color: var(--ink); font-weight: 500; }
+.badge { font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn-ink); white-space: nowrap; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--ink-2); padding: 5px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+section { margin-top: 40px; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 24px; margin-bottom: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+
+/* summary */
+.summary { display: grid; grid-template-columns: minmax(260px, 1.3fr) repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 24px; }
+.hero { background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+.hero .lbl { opacity: .85; }
+.hero .big { font-size: 52px; font-weight: 600; letter-spacing: -.03em; line-height: 1.05; }
+.hero .big small { font-size: 18px; font-weight: 500; letter-spacing: 0; opacity: .8; }
+.hero .note { font-size: 12.5px; opacity: .8; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.tile .lbl { color: var(--ink-2); font-size: 13px; }
+.tile .val { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.tile .val .arrow { color: var(--muted); font-weight: 400; padding-inline: 4px; }
+.tile .note { color: var(--muted); font-size: 12.5px; }
+.pos { color: var(--good-ink); }
+.neg { color: var(--crit-ink); }
+
+/* action cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.chan { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.sw { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.pill.up { background: var(--good-bg); color: var(--good-ink); }
+.pill.down { background: var(--crit-bg); color: var(--crit-ink); }
+.pill.hold { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--border); }
+.budget { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.budget .from { color: var(--muted); font-size: 18px; text-decoration: line-through; text-decoration-thickness: 1px; }
+.budget .to { font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+.budget .per { color: var(--ink-2); }
+.budget .delta { font-weight: 500; }
+.roas { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; font-size: 12.5px; }
+.roas .rl { color: var(--ink-2); }
+.roas .rv { text-align: right; font-weight: 500; }
+.track { position: relative; height: 16px; }
+.track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--grid); }
+.track .be { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink-2); border-radius: 1px; }
+.track .ci { position: absolute; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; }
+.track .dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+.track .dot.hollow { background: var(--surface) !important; border: 2px solid var(--muted); }
+.roas .axisrow { grid-column: 2; position: relative; height: 16px; color: var(--muted); font-size: 11px; }
+.roas .axisrow span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.roas .axisrow .bel { color: var(--ink); font-weight: 500; }
+.why { color: var(--ink); }
+.whynot { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; color: var(--ink-2); font-size: 13px; }
+.meta-line { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; color: var(--muted); font-size: 12px; margin-top: auto; }
+.code { font-family: var(--mono); font-size: 11px; background: var(--surface-2); border: 1px solid var(--border); color: var(--ink-2); border-radius: 5px; padding: 2px 6px; word-break: break-all; }
+
+.below { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-top: 12px; }
+.portfolio { display: flex; flex-direction: column; gap: 10px; }
+.portfolio .bar { display: flex; height: 22px; border-radius: 4px; overflow: hidden; gap: 2px; background: var(--surface); }
+.portfolio .bar span { display: block; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); font-size: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.legend i.line { height: 3px; border-radius: 2px; width: 14px; vertical-align: 2px; }
+.todo { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.todo label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+.todo label:hover { background: var(--surface-2); }
+.todo input { margin-top: 3px; accent-color: var(--accent); width: 15px; height: 15px; flex: none; }
+.todo input:checked + span { color: var(--muted); text-decoration: line-through; }
+.todo .grp { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 10px 8px 2px; }
+
+/* insights */
+.insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.ins { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.sev { align-self: flex-start; font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
+.sev::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: currentColor; }
+.sev.critical { background: var(--crit-bg); color: var(--crit-ink); }
+.sev.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.sev.opportunity { background: var(--good-bg); color: var(--good-ink); }
+.sev.info { background: var(--info-bg); color: var(--info-ink); }
+
+/* charts */
+.multiples { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.chart-card .cap { color: var(--ink-2); font-size: 12.5px; }
+svg.ch { width: 100%; height: auto; display: block; overflow: visible; }
+svg.ch text { font-family: var(--sans); font-size: 11px; fill: var(--muted); }
+svg.ch .lbl-ink { fill: var(--ink); font-weight: 500; }
+svg.ch .lbl-2 { fill: var(--ink-2); }
+svg.ch .grid { stroke: var(--grid); stroke-width: 1; }
+svg.ch .base { stroke: var(--axis); stroke-width: 1; }
+svg.ch .xh { stroke: var(--axis); stroke-width: 1; opacity: 0; pointer-events: none; }
+svg.ch .ov { fill: transparent; cursor: crosshair; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+
+/* race */
+.race { display: flex; flex-direction: column; }
+.race-row { display: grid; grid-template-columns: minmax(200px, 1.3fr) minmax(180px, 1.6fr) 120px; gap: 6px 18px; align-items: center; padding: 12px 4px; border-top: 1px solid var(--grid); }
+.race-row:first-of-type { border-top: 0; }
+.race-row .t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.race-row .t b { font-weight: 500; }
+.race-row .t small { color: var(--muted); font-size: 12px; }
+.race-row .alloc { text-align: right; }
+.race-row .alloc b { font-size: 16px; font-weight: 600; }
+.race-row .alloc small { display: block; color: var(--muted); font-size: 12px; }
+.race-row .track { height: 20px; }
+.race-axis { display: grid; grid-template-columns: minmax(200px, 1.3fr) minmax(180px, 1.6fr) 120px; gap: 0 18px; padding-inline: 4px; }
+.race-axis .axisrow { position: relative; height: 18px; color: var(--muted); font-size: 11px; grid-column: 2; }
+.race-axis .axisrow span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.race-axis .axisrow .bel { color: var(--ink); font-weight: 500; }
+.act { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; align-self: flex-start; }
+.act.SCALE { background: var(--good-bg); color: var(--good-ink); }
+.act.EXPLORE { background: var(--info-bg); color: var(--info-ink); }
+.act.KEEP, .act.PAUSE { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--border); }
+.act.KILL { background: var(--crit-bg); color: var(--crit-ink); }
+
+/* audit */
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-weight: 500; color: var(--muted); font-size: 12px; white-space: nowrap; }
+td.r, th.r { text-align: right; }
+.checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.checks li { display: flex; gap: 10px; align-items: flex-start; }
+.ok { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--good-bg); color: var(--good-ink); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; text-align: right; font-weight: 500; }
+.gloss { display: flex; flex-direction: column; gap: 10px; }
+.gloss div { display: flex; flex-direction: column; gap: 2px; }
+.gloss p { color: var(--ink-2); font-size: 13px; }
+footer { margin-top: 40px; color: var(--muted); font-size: 12px; max-width: 90ch; }
+
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.14); min-width: 150px; max-width: 280px; }
+#tip .tt { color: var(--muted); margin-bottom: 4px; }
+#tip .tr { display: flex; justify-content: space-between; gap: 14px; }
+#tip .tr span:first-child { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+#tip .tr b { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+  .wrap { padding-inline: 16px; }
+  .hero .big { font-size: 44px; }
+  .summary { grid-template-columns: 1fr 1fr; }
+  .summary .hero { grid-column: 1 / -1; }
+  .race-row { grid-template-columns: 1fr auto; }
+  .race-row .track { grid-column: 1 / -1; grid-row: 2; }
+  .race-axis { grid-template-columns: 1fr; }
+  .race-axis .axisrow { grid-column: 1; }
+}
+@media (max-width: 420px) { .summary { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) { .todo label, .seg button { transition: background .15s; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" style="fill:var(--accent)"/><path d="M6 16 L10 11 L13 13.5 L18 7" style="fill:none;stroke:var(--accent-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
+      BudgetPilot
+    </div>
+    <div class="crumb" id="crumb"></div>
+    <span class="badge" id="badge"></span>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" id="lang-en" data-lang="en">EN</button>
+      <button type="button" id="lang-zh" data-lang="zh">中文</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+<div id="tip" hidden></div>
+
+<script>
+const D = {"meta": {"store": "Kibblewise Smart Feeder (sample store)", "currency": "USD", "card_date": "2026-09-27", "data_from": "2026-08-28", "data_through": "2026-09-26", "n_days": 30, "gross_margin": 0.55, "breakeven_mroas": 1.8181818181818181, "aov": 149.0, "damping": 0.15, "generated_at": "2026-09-27 15:15", "runtime_sec": 0.54}, "kpis": {"mer_30d": 3.6320247713784526, "mer_7d": 3.476011686808705, "baseline_mer": 3.4, "mer_model_now": [3.4200833659307883, 3.543053904402914, 3.829596145206494], "mer_model_destination": [3.73555588602027, 3.888845121667567, 4.230773060962099], "platform_claimed_7d": 44685.7, "shopify_net_7d": 36643.42, "spend_7d": 10541.799999999997, "lost_is_7d": 0.4984285714285714, "meta_freq_7d": 3.222857142857143}, "portfolio": {"current_total": 1498.2233333333334, "new_total": 1418.4503333333334, "capital_preserved_usd": 79.77299999999991, "constraints": ["CAPITAL_PRESERVATION_TRIGGERED"], "google_brand_spend": 61.29999999999999, "text": {"en": "Total ad spend goes from $1,498 to $1,418/day. The $80 freed up is not moved to another channel. It stays in your bank account.", "zh": "广告总花费由 $1,498 调整为 $1,418/天。释放出的 $80 不转投其他渠道，直接留存为现金。"}, "why_not": {"en": "Why not spend it elsewhere? Google Search (non-brand) already gets its largest safe step today (the 15% daily change limit); Meta's next dollar returns $1.26, below the $1.82 breakeven; TikTok's next dollar returns $1.59, below the $1.82 breakeven.", "zh": "为什么不花到其他渠道？Google 搜索（非品牌词） 今日已加到安全上限（单日 15% 调整上限）；Meta 下一块钱只带回 $1.26，低于保本线 $1.82；TikTok 下一块钱只带回 $1.59，低于保本线 $1.82。"}, "profit_lift_today": [20.56693527135904, 49.02899320172128, 76.3046522641041], "profit_lift_full": [1.5885557353259416, 77.95127179012792, 150.6520148175676], "all_channels_below_breakeven": false}, "channels": [{"id": "google_nonbrand", "label": {"en": "Google Search (non-brand)", "zh": "Google 搜索（非品牌词）"}, "current": 362.47333333333336, "target": 416.84433333333334, "delta": 54.37099999999998, "delta_pct": 0.1499999999999999, "x_opt": 503.20222123156975, "destination": 503.20222123156975, "instantaneous_mroas": 2.4182497001279692, "mroas_ci90": [1.7612766877856219, 3.289930248363016], "p_profitable": 0.929, "avg_true_roas": 4.175230172479359, "platform_roas": 5.774746462696415, "binding_constraint": "MAX_STEP_DAMPING_15_PERCENT", "constraints": ["MAX_STEP_DAMPING_15_PERCENT"], "direction": "up", "cfo_explanation": {"en": "Each extra $1 here brings back $2.42 of Shopify net sales, which is $1.33 of gross profit. Breakeven is $1.82. You are losing 50% of eligible search impressions because the budget runs out.", "zh": "在该渠道每多花 $1，带回 $2.42 的 Shopify 净销售额，折合毛利 $1.33。保本线为 $1.82。目前因预算不足流失 50% 的搜索展示份额。"}, "action_text": {"en": "Raise Google Search (non-brand) by $54/day (+15%) to $417.", "zh": "Google 搜索（非品牌词） 日预算上调 $54（+15%）至 $417。"}, "why_not": {"en": "Why not raise straight to the profit-maximizing $503/day? A single-day change over 15% can reset the platform's delivery learning and spike CPMs. At 15% per day we get there in about 3 days. Search demand is not the limit: unserved impressions would support about $723/day.", "zh": "为什么不直接上调到利润最优的 $503/天？单日调整超过 15% 会打乱平台学习期、推高 CPM。按每天 15% 的节奏，约 3 天到位。搜索需求不是瓶颈：未覆盖的展示量可承接约 $723/天。"}, "profit_today_delta": 13.909841680579916, "curve": {"x": [0.0, 12.1, 24.2, 36.2, 48.3, 60.4, 72.5, 84.6, 96.7, 108.7, 120.8, 132.9, 145.0, 157.1, 169.2, 181.2, 193.3, 205.4, 217.5, 229.6, 241.6, 253.7, 265.8, 277.9, 290.0, 302.1, 314.1, 326.2, 338.3, 350.4, 362.5, 374.6, 386.6, 398.7, 410.8, 422.9, 435.0, 447.1, 459.1, 471.2, 483.3, 495.4, 507.5, 519.5, 531.6, 543.7, 555.8, 567.9, 580.0, 592.0, 604.1, 616.2, 628.3, 640.4, 652.5, 664.5, 676.6, 688.7, 700.8, 712.9, 724.9], "lo": [0.0, 13.9, 27.1, 39.8, 51.8, 63.1, 73.7, 83.7, 93.9, 103.2, 111.9, 120.1, 127.1, 134.5, 141.5, 147.9, 153.6, 159.1, 163.5, 168.8, 174.0, 178.8, 182.9, 186.0, 188.8, 192.4, 195.2, 197.1, 198.6, 199.8, 200.9, 201.6, 202.8, 203.5, 204.0, 204.4, 204.5, 203.7, 202.2, 201.6, 200.8, 199.7, 197.5, 195.0, 193.1, 190.8, 188.8, 186.7, 184.8, 182.6, 178.9, 174.1, 170.6, 166.6, 163.4, 158.7, 154.0, 150.7, 147.1, 142.1, 136.0], "med": [0.0, 34.4, 66.7, 97.2, 125.7, 152.8, 177.8, 201.9, 223.9, 244.5, 264.1, 282.8, 300.3, 316.1, 331.3, 345.5, 359.2, 372.1, 383.9, 394.6, 404.9, 413.6, 422.7, 430.7, 438.2, 445.2, 451.5, 456.7, 461.9, 466.3, 469.9, 474.0, 477.4, 480.4, 482.6, 484.1, 485.6, 487.2, 489.4, 490.8, 491.5, 491.7, 491.6, 492.0, 491.3, 489.3, 488.1, 487.6, 485.7, 484.2, 481.7, 479.5, 477.3, 474.9, 471.6, 469.0, 466.6, 463.4, 460.6, 456.5, 453.0], "hi": [0.0, 67.7, 129.9, 186.6, 238.3, 285.7, 329.6, 369.9, 406.8, 439.8, 473.5, 502.6, 529.9, 555.0, 579.5, 603.9, 624.4, 643.6, 662.3, 678.5, 697.6, 712.7, 727.8, 740.5, 753.4, 767.0, 776.6, 784.9, 796.2, 805.1, 813.4, 819.9, 826.9, 832.1, 838.0, 844.7, 850.9, 857.3, 860.9, 863.1, 867.1, 869.5, 871.8, 874.1, 875.7, 877.1, 878.9, 878.3, 880.3, 881.4, 882.0, 883.3, 882.7, 881.9, 882.6, 882.3, 881.1, 880.0, 879.1, 876.7, 874.1]}, "params": {"V": {"med": 3786.315675154073, "lo": 2667.008443685469, "hi": 5356.432346971071, "prior": 3600.0}, "K": {"med": 527.6034427573732, "lo": 270.23502276451995, "hi": 1062.4371718933462, "prior": 560.0}, "half_life": {"med": 0.9018152619735433, "lo": 0.5704474379773059, "hi": 1.4359725232145797, "prior": 1.0}}, "glide": [362.5, 416.8, 479.4, 503.2, 503.2, 503.2, 503.2, 503.2, 503.2, 503.2, 503.2]}, {"id": "meta", "label": {"en": "Meta", "zh": "Meta"}, "current": 894.2933333333334, "target": 760.1493333333334, "delta": -134.144, "delta_pct": -0.15000000000000002, "x_opt": 561.7973389246163, "destination": 561.7973389246163, "instantaneous_mroas": 1.259060150893358, "mroas_ci90": [0.9363889796582558, 1.63424824917388], "p_profitable": 0.012, "avg_true_roas": 2.3624186248215944, "platform_roas": 3.4954056794493114, "binding_constraint": "MAX_STEP_DAMPING_15_PERCENT", "constraints": ["MAX_STEP_DAMPING_15_PERCENT"], "direction": "down", "cfo_explanation": {"en": "Each extra $1 here brings back $1.26 of Shopify net sales, which is $0.69 of gross profit. Breakeven is $1.82. The last dollars lose $0.31 each. Frequency is 3.2 (cap 3.5).", "zh": "在该渠道每多花 $1，带回 $1.26 的 Shopify 净销售额，折合毛利 $0.69。保本线为 $1.82。最后投入的每 $1 亏损 $0.31。频次 3.2（上限 3.5）。"}, "action_text": {"en": "Cut Meta by $134/day (-15%) to $760.", "zh": "Meta 日预算下调 $134（-15%）至 $760。"}, "why_not": {"en": "Why not cut straight to the profit-maximizing $562/day? A single-day change over 15% can reset the platform's delivery learning and spike CPMs. At 15% per day we get there in about 4 days.", "zh": "为什么不直接下调到利润最优的 $562/天？单日调整超过 15% 会打乱平台学习期、推高 CPM。按每天 15% 的节奏，约 4 天到位。"}, "profit_today_delta": 34.49428378089016, "curve": {"x": [0.0, 29.8, 59.6, 89.4, 119.2, 149.0, 178.9, 208.7, 238.5, 268.3, 298.1, 327.9, 357.7, 387.5, 417.3, 447.1, 477.0, 506.8, 536.6, 566.4, 596.2, 626.0, 655.8, 685.6, 715.4, 745.2, 775.1, 804.9, 834.7, 864.5, 894.3, 924.1, 953.9, 983.7, 1013.5, 1043.3, 1073.2, 1103.0, 1132.8, 1162.6, 1192.4, 1222.2, 1252.0, 1281.8, 1311.6, 1341.4, 1371.2, 1401.1, 1430.9, 1460.7, 1490.5, 1520.3, 1550.1, 1579.9, 1609.7, 1639.5, 1669.3, 1699.2, 1729.0, 1758.8, 1788.6], "lo": [0.0, 10.5, 20.0, 28.3, 35.6, 41.4, 46.3, 50.7, 53.6, 56.1, 57.0, 56.9, 55.9, 54.3, 52.5, 50.2, 47.0, 43.0, 37.7, 32.3, 26.2, 18.6, 10.5, 2.2, -7.0, -16.0, -26.2, -36.1, -46.7, -58.1, -69.6, -81.6, -94.0, -105.9, -120.4, -134.0, -147.2, -161.6, -176.4, -192.0, -206.5, -222.0, -237.8, -254.6, -271.8, -289.3, -307.8, -326.4, -345.3, -363.6, -382.8, -402.3, -420.5, -439.8, -459.7, -481.2, -501.3, -521.0, -541.1, -561.4, -582.2], "med": [0.0, 40.4, 77.0, 110.5, 140.2, 167.3, 191.1, 212.2, 231.2, 248.1, 263.2, 275.3, 285.8, 295.0, 302.3, 308.8, 313.5, 316.8, 318.5, 319.7, 319.7, 318.1, 316.2, 312.8, 309.1, 303.8, 298.3, 292.7, 284.8, 276.5, 267.7, 257.8, 247.7, 237.9, 227.9, 216.4, 205.5, 192.1, 178.8, 165.8, 151.5, 136.9, 122.0, 106.2, 90.5, 73.6, 57.2, 40.4, 23.3, 6.8, -11.4, -28.9, -47.4, -65.9, -84.2, -102.6, -121.1, -141.2, -161.2, -180.3, -199.9], "hi": [0.0, 92.2, 173.3, 244.3, 306.1, 362.9, 411.1, 453.8, 492.9, 525.6, 556.0, 581.6, 602.9, 621.8, 639.9, 655.0, 667.1, 678.6, 687.3, 694.1, 699.7, 700.8, 703.3, 707.2, 705.6, 704.1, 703.8, 700.8, 697.7, 692.8, 685.7, 678.8, 670.4, 662.3, 653.9, 646.8, 637.1, 626.4, 613.2, 602.4, 591.8, 580.6, 567.6, 554.5, 540.2, 525.4, 510.7, 495.8, 480.5, 463.2, 446.9, 434.9, 416.2, 402.0, 386.2, 368.0, 350.2, 334.7, 317.1, 300.8, 281.9]}, "params": {"V": {"med": 4690.5115410705375, "lo": 3512.300474220959, "hi": 6310.539279046746, "prior": 4600.0}, "K": {"med": 1063.4950487521946, "lo": 545.3126426703332, "hi": 2091.2118488895376, "prior": 1100.0}, "half_life": {"med": 2.3820546513237404, "lo": 1.2083837047599546, "hi": 4.81403260276371, "prior": 2.0}}, "glide": [894.3, 760.1, 646.1, 561.8, 561.8, 561.8, 561.8, 561.8, 561.8, 561.8, 561.8]}, {"id": "tiktok", "label": {"en": "TikTok", "zh": "TikTok"}, "current": 241.45666666666668, "target": 241.45666666666668, "delta": 0.0, "delta_pct": 0.0, "x_opt": 206.28896119194215, "destination": 241.45666666666668, "instantaneous_mroas": 1.592776916081371, "mroas_ci90": [0.9721279105765288, 2.6058083153308287], "p_profitable": 0.33025, "avg_true_roas": 2.8671733465576055, "platform_roas": 3.6979492204486557, "binding_constraint": "LOW_CONFIDENCE_HOLD", "constraints": ["LOW_CONFIDENCE_HOLD"], "direction": "hold", "cfo_explanation": {"en": "Each extra $1 here brings back $1.59 of Shopify net sales, which is $0.88 of gross profit. Breakeven is $1.82. The last dollars lose $0.12 each.", "zh": "在该渠道每多花 $1，带回 $1.59 的 Shopify 净销售额，折合毛利 $0.88。保本线为 $1.82。最后投入的每 $1 亏损 $0.12。"}, "action_text": {"en": "Keep TikTok at $241/day.", "zh": "TikTok 维持 $241/天。"}, "why_not": {"en": "Why not cut toward $206/day? We are only 67% sure the last dollars lose money, and we cut only at 80% or more. We wait for more days of data.", "zh": "为什么不向 $206/天 下调？最后投入的钱在亏损的把握只有 67%，而下调需要至少 80% 的把握。等待更多数据。"}, "profit_today_delta": 0.0, "curve": {"x": [0.0, 8.0, 16.1, 24.1, 32.2, 40.2, 48.3, 56.3, 64.4, 72.4, 80.5, 88.5, 96.6, 104.6, 112.7, 120.7, 128.8, 136.8, 144.9, 152.9, 161.0, 169.0, 177.1, 185.1, 193.2, 201.2, 209.3, 217.3, 225.4, 233.4, 241.5, 249.5, 257.6, 265.6, 273.7, 281.7, 289.7, 297.8, 305.8, 313.9, 321.9, 330.0, 338.0, 346.1, 354.1, 362.2, 370.2, 378.3, 386.3, 394.4, 402.4, 410.5, 418.5, 426.6, 434.6, 442.7, 450.7, 458.8, 466.8, 474.9, 482.9], "lo": [0.0, 1.7, 3.2, 4.4, 5.3, 6.1, 6.6, 6.6, 6.7, 6.6, 6.1, 5.5, 4.7, 3.8, 2.8, 1.6, -0.1, -2.1, -4.3, -6.6, -8.5, -10.7, -13.1, -15.8, -18.3, -21.0, -23.9, -26.8, -29.5, -32.3, -35.4, -39.2, -42.5, -46.0, -49.7, -53.2, -57.1, -61.7, -65.5, -70.0, -74.0, -78.0, -82.0, -86.1, -90.3, -95.2, -99.6, -104.6, -108.9, -113.8, -119.2, -124.5, -129.6, -134.6, -139.3, -144.6, -149.6, -155.3, -160.6, -166.1, -171.5], "med": [0.0, 13.9, 26.7, 38.7, 49.6, 59.6, 68.9, 77.7, 85.5, 92.5, 98.8, 104.7, 109.6, 114.0, 118.4, 122.3, 126.0, 128.9, 131.7, 134.4, 136.2, 137.7, 139.0, 139.8, 140.2, 140.3, 140.6, 140.5, 140.4, 139.8, 139.3, 138.5, 137.6, 136.6, 135.4, 133.6, 131.6, 129.8, 127.7, 125.3, 123.3, 120.8, 118.3, 115.7, 112.5, 109.4, 106.1, 102.7, 99.5, 96.1, 92.6, 88.7, 85.3, 81.2, 77.0, 73.0, 68.9, 64.1, 59.8, 55.3, 51.1], "hi": [0.0, 39.9, 75.4, 108.0, 137.8, 164.5, 189.1, 211.4, 231.6, 251.3, 268.7, 284.7, 299.4, 313.1, 324.8, 336.5, 347.5, 356.5, 365.0, 374.3, 382.6, 390.9, 396.9, 402.3, 407.6, 413.4, 417.8, 421.2, 425.4, 429.1, 431.6, 433.3, 435.1, 437.4, 438.9, 440.4, 442.4, 444.7, 445.0, 445.0, 445.6, 445.5, 444.3, 444.1, 443.4, 443.1, 443.1, 441.2, 439.7, 437.4, 435.4, 433.4, 432.5, 430.3, 428.1, 425.8, 424.3, 421.9, 418.9, 415.8, 412.4]}, "params": {"V": {"med": 1651.0108512292622, "lo": 1025.720192122179, "hi": 2679.623830488816, "prior": 1650.0}, "K": {"med": 329.00620384848514, "lo": 156.61942028901254, "hi": 678.0736038308726, "prior": 330.0}, "half_life": {"med": 2.6621207955352215, "lo": 1.4226597045346905, "hi": 4.992797897169576, "prior": 2.5}}, "glide": [241.5, 241.5, 241.5, 241.5, 241.5, 241.5, 241.5, 241.5, 241.5, 241.5, 241.5]}], "advertorials": [{"id": "ADV-01", "title": {"en": "Why vets warn against free-feeding", "zh": "兽医为什么反对自由采食"}, "source": "Live", "days_live": 14, "spend": 4168.77, "lp_views": 7600, "clicks": 1382, "purchases": 73, "ctr_adv": 0.18173322312981716, "cvr_site": 0.05188778275070934, "roas": {"lo": 2.026325281994348, "med": 2.5603852920185357, "hi": 3.18888113806469}, "p_above_breakeven": 0.99765, "killed": false, "mature": true, "p_best": 0.9663, "share": 0.8800000000000001, "budget": 668.9314133333335, "action": "SCALE"}, {"id": "ADV-02", "title": {"en": "I tracked my cat's weight for 90 days", "zh": "我记录了猫咪 90 天的体重"}, "source": "Live", "days_live": 14, "spend": 3311.14, "lp_views": 6200, "clicks": 950, "purchases": 41, "ctr_adv": 0.15314387070628377, "cvr_site": 0.042351770159083466, "roas": {"lo": 1.3198895760757605, "med": 1.8078567991860335, "hi": 2.3991251573034877}, "p_above_breakeven": 0.48435, "killed": false, "mature": true, "p_best": 0.03265, "share": 0.0, "budget": 0.0, "action": "PAUSE"}, {"id": "ADV-03", "title": {"en": "5 smart feeders tested side by side", "zh": "5 款智能喂食器横评"}, "source": "Live", "days_live": 14, "spend": 2584.33, "lp_views": 5000, "clicks": 580, "purchases": 22, "ctr_adv": 0.11595358252791009, "cvr_site": 0.03716133511752547, "roas": {"lo": 0.8022636757564847, "med": 1.240826458456175, "hi": 1.814424298093733}, "p_above_breakeven": 0.0243, "killed": true, "mature": true, "p_best": 0.0, "share": 0.0, "budget": 0.0, "action": "KILL"}, {"id": "ADV-04", "title": {"en": "The 3 a.m. meow problem, solved", "zh": "凌晨三点猫叫的解决方案"}, "source": "AI-generated (new)", "days_live": 2, "spend": 391.64, "lp_views": 700, "clicks": 142, "purchases": 7, "ctr_adv": 0.20028226066286478, "cvr_site": 0.04365346467901261, "roas": {"lo": 1.1058435133623974, "med": 2.3220119609935095, "hi": 4.179932211178974}, "p_above_breakeven": 0.75435, "killed": false, "mature": false, "p_best": 0.0, "share": 0.12, "budget": 91.21792, "action": "EXPLORE"}, {"id": "ADV-05", "title": {"en": "Portion control for multi-cat homes", "zh": "多猫家庭的分量控制"}, "source": "AI-generated (new)", "days_live": 2, "spend": 276.9, "lp_views": 500, "clicks": 62, "purchases": 0, "ctr_adv": 0.12344097888117074, "cvr_site": 0.014552902436911836, "roas": {"lo": 0.07349023388876527, "med": 0.4807183972435527, "hi": 1.5874236804811812}, "p_above_breakeven": 0.01285, "killed": true, "mature": false, "p_best": 0.0, "share": 0.0, "budget": 0.0, "action": "KILL"}, {"id": "ADV-06", "title": {"en": "Vacation-proof feeding", "zh": "出门旅行也不怕断粮"}, "source": "Live", "days_live": 10, "spend": 1884.27, "lp_views": 3200, "clicks": 442, "purchases": 16, "ctr_adv": 0.13795215212336986, "cvr_site": 0.03540996646153416, "roas": {"lo": 0.7499984727819798, "med": 1.2361383128277978, "hi": 1.8935389547309183}, "p_above_breakeven": 0.0389, "killed": false, "mature": true, "p_best": 0.00105, "share": 0.0, "budget": 0.0, "action": "PAUSE"}], "micro_feedback": {"creatives_exhausted": false, "meta_budget": 760.1493333333334}, "insights": [{"kind": "truth", "severity": "warn", "en": "Ad platforms claimed $44,686 in sales last week. Your Shopify store took $36,643 in total, including organic and email. The platforms claim 122% of everything you sold.", "zh": "上周各广告平台自报成交 $44,686，而 Shopify 实际总净销售额仅 $36,643（含自然流量与邮件）。平台自报金额相当于全店销售额的 122%。"}, {"kind": "marginal", "severity": "critical", "en": "Meta reports 3.5x ROAS. Measured against Shopify, its true average is 2.4x, and the next dollar returns only 1.26x. Averages hide that the last ~$332/day of Meta spend loses money.", "zh": "Meta 后台显示 ROAS 3.5x；以 Shopify 为准的真实平均回报为 2.4x，而下一块钱只带回 1.26x。平均值掩盖了最后约 $332/天 的 Meta 花费在亏钱。"}, {"kind": "spillover", "severity": "opportunity", "en": "As Meta scaled from $596 to $907/day, the Google budget needed to cover every eligible search grew from $552 to $581/day. Social ads are creating searches, and 50% of them go unanswered because the Google budget runs out.", "zh": "Meta 日花费从 $596 提升到 $907 期间，覆盖全部可展示搜索所需的 Google 预算从 $552 增至 $581/天。社媒正在激发搜索需求，但其中 50% 因 Google 预算耗尽而流失。"}, {"kind": "creative", "severity": "critical", "en": "\"5 smart feeders tested side by side\" has spent $2,584. We are 95% sure its ROAS is below 1.82x (at best 1.81x). Switch it off today.", "zh": "软文《5 款智能喂食器横评》已花费 $2,584，有 95% 把握其 ROAS 低于 1.82x（最乐观 1.81x），今日关停。"}, {"kind": "frequency", "severity": "warn", "en": "Meta frequency climbed from 2.5 to 3.2 in 30 days (fatigue cap 3.5). New advertorials get 12% of Meta budget to refresh the pool.", "zh": "Meta 频次 30 天内由 2.5 升至 3.2（疲劳上限 3.5）。新软文获得 12% 的 Meta 预算用于素材更新。"}], "projection": {"cum_lift": {"lo": [21.0, 37.0, 39.0, 40.0, 41.0, 43.0, 46.0, 47.0, 47.0, 48.0, 50.0, 51.0, 53.0, 55.0, 56.0, 58.0, 59.0, 61.0, 62.0, 64.0, 66.0, 67.0, 69.0, 70.0, 72.0, 74.0, 75.0, 77.0, 78.0, 80.0], "med": [49.0, 122.0, 200.0, 279.0, 356.0, 434.0, 512.0, 590.0, 668.0, 746.0, 824.0, 902.0, 980.0, 1058.0, 1136.0, 1215.0, 1292.0, 1370.0, 1448.0, 1526.0, 1604.0, 1682.0, 1759.0, 1838.0, 1916.0, 1993.0, 2071.0, 2149.0, 2226.0, 2304.0], "hi": [76.0, 205.0, 357.0, 508.0, 658.0, 808.0, 958.0, 1110.0, 1260.0, 1409.0, 1558.0, 1709.0, 1860.0, 2011.0, 2162.0, 2314.0, 2465.0, 2616.0, 2767.0, 2918.0, 3068.0, 3218.0, 3368.0, 3519.0, 3669.0, 3819.0, 3970.0, 4120.0, 4270.0, 4420.0]}}, "trend": {"dates": ["2026-08-28", "2026-08-29", "2026-08-30", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-05", "2026-09-06", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12", "2026-09-13", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26"], "spend": {"google_nonbrand": [321.0, 289.0, 477.0, 464.0, 418.0, 467.0, 478.0, 330.0, 331.0, 354.0, 324.0, 373.0, 376.0, 337.0, 323.0, 368.0, 343.0, 344.0, 344.0, 351.0, 332.0, 390.0, 224.0, 233.0, 231.0, 255.0, 240.0, 359.0, 358.0, 371.0], "meta": [556.0, 606.0, 607.0, 633.0, 612.0, 606.0, 552.0, 641.0, 615.0, 696.0, 616.0, 699.0, 773.0, 680.0, 740.0, 765.0, 753.0, 830.0, 852.0, 957.0, 798.0, 916.0, 974.0, 914.0, 896.0, 995.0, 863.0, 896.0, 919.0, 868.0], "tiktok": [165.0, 148.0, 171.0, 165.0, 160.0, 168.0, 172.0, 166.0, 349.0, 335.0, 359.0, 323.0, 340.0, 333.0, 355.0, 339.0, 194.0, 199.0, 196.0, 232.0, 206.0, 193.0, 183.0, 230.0, 254.0, 260.0, 256.0, 223.0, 252.0, 249.0], "google_brand": [64.0, 62.0, 64.0, 60.0, 64.0, 66.0, 59.0, 66.0, 59.0, 56.0, 69.0, 57.0, 54.0, 60.0, 56.0, 59.0, 65.0, 60.0, 65.0, 61.0, 57.0, 60.0, 68.0, 59.0, 58.0, 54.0, 64.0, 61.0, 55.0, 68.0]}, "net_sales": [4639.0, 4669.0, 4891.0, 4923.0, 5005.0, 5187.0, 5025.0, 4994.0, 4691.0, 4818.0, 5473.0, 4855.0, 5261.0, 5135.0, 5207.0, 5122.0, 5393.0, 5382.0, 5311.0, 5318.0, 5169.0, 5092.0, 5223.0, 5136.0, 4958.0, 5070.0, 5160.0, 5309.0, 5523.0, 5487.0], "platform_claimed": [5722.0, 6029.0, 5503.0, 5470.0, 6124.0, 6188.0, 6160.0, 5986.0, 5429.0, 5630.0, 5980.0, 6096.0, 6794.0, 6486.0, 7000.0, 6286.0, 7447.0, 6762.0, 6559.0, 6971.0, 6132.0, 6488.0, 6380.0, 6621.0, 6415.0, 6531.0, 6067.0, 5784.0, 6625.0, 6643.0], "fitted": [4653.0, 4619.0, 4882.0, 4989.0, 4980.0, 5035.0, 5051.0, 4919.0, 4932.0, 5018.0, 5013.0, 5113.0, 5214.0, 5187.0, 5190.0, 5271.0, 5234.0, 5239.0, 5250.0, 5317.0, 5271.0, 5358.0, 5177.0, 5101.0, 5068.0, 5136.0, 5109.0, 5290.0, 5379.0, 5423.0]}, "audit": {"r2": 0.6279544509308144, "mape": 0.020201737843792648, "brand_search_revenue_usd": 17618.15, "draws": 4000, "base": {"med": 1077.1783709057408, "prior": 1000.0}, "checklist": [{"id": "truth", "name": {"en": "Model fit to Shopify net sales only; brand search gets no credit of its own", "zh": "真值去水：仅对齐 Shopify 净销售额，品牌词不单独计功"}, "pass": true}, {"id": "damping", "name": {"en": "No channel moves more than ±15% today", "zh": "阻尼截断：单渠道调整未超过 ±15%"}, "pass": true}, {"id": "preserve", "name": {"en": "Freed budget is kept as cash, never force-fed to another channel", "zh": "净沉淀：释放预算留存为现金，未强行塞给其他渠道"}, "pass": true}, {"id": "whitebox", "name": {"en": "Every card has mROAS, binding constraint and plain-language reason", "zh": "白盒解释：每张卡片含 mROAS、活跃约束与白话归因"}, "pass": true}]}};
+
+const T = {
+  en: {
+    badge: "Sample data",
+    card: "Daily Action Card",
+    window: (a, b, n) => `${n} days of Shopify and ad data, ${a} to ${b}`,
+    heroLbl: "Extra gross profit from today's changes",
+    perDay: "/day",
+    heroNote: (lo, hi) => `90% range ${lo} to ${hi}. Model estimate once the new budgets settle.`,
+    tSpend: "Paid ad spend", tSpendNote: (b) => `Google brand held at ${b}/day on top`,
+    tCash: "Kept as cash", tCashNote: (v) => `About ${v} over 30 days`,
+    tMer: "Blended MER", tMerNote: (a, l) => `Last 7 days actual ${a}. Model: ${l} once all channels reach target`,
+    tClaim: "Platform over-claim", tClaimNote: "Ad platforms' reported sales vs. all Shopify sales, last 7 days",
+    actH: "Today's actions",
+    actSub: "Each change shows the number behind it, the rule that limited it, and why we did not go further.",
+    up: "Raise", down: "Cut", hold: "Hold",
+    rPlat: "Platform says", rAvg: "True average", rNext: "Next $1",
+    rTip: "ROAS measured against Shopify net sales. The bar on the next-dollar row is the 90% range.",
+    be: "Breakeven",
+    pProf: (p) => `${p} chance the next dollar is profitable`,
+    limited: "Rule",
+    portH: "Total budget",
+    todoH: "To do in the ad accounts today",
+    todoSub: "About 2 minutes. Ticks are saved in this browser only.",
+    gBudgets: "Channel budgets", gAdv: "Meta advertorials",
+    tdSet: (c, v, f) => `Set ${c} daily budget to ${v} (now ${f})`,
+    tdKeep: (c, v) => `Leave ${c} at ${v}/day`,
+    tdOff: (id, t) => `Switch off ${id} "${t}"`,
+    tdPause: (id, t) => `Pause ${id} "${t}"`,
+    tdAlloc: (id, t, v) => `Set ${id} "${t}" to ${v}/day`,
+    insH: "What the data says",
+    sev: { critical: "Losing money", warn: "Watch", opportunity: "Opportunity", info: "Note" },
+    curH: "Where each channel's profit peaks",
+    curSub: "Daily gross profit each channel adds after paying for its own ads, at every spend level. The shaded band is the 90% range. Past the peak, extra spend loses money.",
+    lgNow: "Current spend", lgToday: "Today's budget", lgPeak: "Profit peak",
+    peak: "Peak", axSpend: "Daily spend", axProfit: "Profit after ad cost, $/day",
+    tipSpend: "Spend", tipProfit: "Profit after ads", tipRange: "90% range",
+    raceH: "Advertorial race on Meta",
+    raceSub: (b) => `How today's ${b} Meta budget is split across pre-sell articles. Bars show the 95% range of each article's ROAS. An article is switched off when even the top of its range is below breakeven.`,
+    act: { SCALE: "Scale", KEEP: "Keep", EXPLORE: "Explore", PAUSE: "Pause", KILL: "Switch off" },
+    raceMeta: (v, c, r, o, s, d) => `${v} views · ${c} click out · ${r} buy · ${o} orders · ${s} spent in ${d} days`,
+    ofMeta: "of Meta budget",
+    newTag: "New AI draft",
+    raceNote: (e) => `${e} of the Meta budget is reserved for new articles. The rest follows each article's probability of being the best (Thompson sampling). Articles that rarely win are paused rather than run at a few dollars a day.`,
+    tipCtr: "Click-out rate", tipCvr: "Checkout rate", tipBest: "Chance it's the best", tipAbove: "Chance above breakeven", tipCI: "ROAS 95% range",
+    planH: "The next 30 days",
+    planSub: "If the plan is followed, each budget moves at most 15% a day until it reaches its target. Channels on hold stay put until the data is clearer.",
+    glideH: "Daily budget by channel", glideCap: "Next 10 days",
+    cumH: "Extra gross profit, cumulative", cumCap: (m, lo, hi) => `${m} expected by day 30 (90% range ${lo} to ${hi})`,
+    day: "Day", today: "Today",
+    histH: "Last 30 days",
+    truthH: "What the platforms claimed vs. what Shopify booked",
+    truthCap: "Platform-reported sales add up to more than the store actually sold, so we fit everything to Shopify net sales instead.",
+    lgShop: "Shopify net sales", lgClaim: "Sum of platform-reported sales",
+    spendH: "Daily ad spend by channel", spendCap: "The previous agency scaled Meta by about 50% in weeks two and three.",
+    brand: "Google brand",
+    audH: "Audit trail",
+    audSub: "Every number above comes from these fitted parameters. Each one has a physical meaning, so the model can be checked by hand.",
+    thCh: "Channel", thP: "Parameter", thMean: "What it means", thPrior: "Benchmark prior", thFit: "Fitted (90% range)",
+    mean: { V: "Ceiling: most incremental sales per day the channel can drive", K: "Spend at which half the ceiling is reached", half_life: "Days until an ad dollar's effect halves" },
+    unit: { V: "$/day", K: "$/day", half_life: "days" },
+    fitH: "Model fit", fR2: "Variance explained (R²)", fMape: "Average daily error", fDays: "Days of data", fDraws: "Posterior draws",
+    fBrand: "Brand-search sales (kept in; brand ads get no credit)", fBase: "Non-paid baseline", fRun: "Solve time",
+    chkH: "Verification checklist",
+    glH: "Rules applied today",
+    foot: (r) => `Sample data for a fictional store; figures are illustrative. Model: geometric adstock with a Hill saturation curve (shape fixed at 1) per channel, fitted to Shopify net sales with industry-benchmark priors. Uncertainty comes from 4,000 posterior draws. Advertorials use a two-stage Beta-Bernoulli model (click-out, then checkout). Solved in ${r}s.`,
+    noData: "No solver output is embedded. Run macro_solver.py to build this page.",
+  },
+  zh: {
+    badge: "示例数据",
+    card: "每日行动卡片",
+    window: (a, b, n) => `基于 ${a} 至 ${b} 共 ${n} 天的 Shopify 与广告数据`,
+    heroLbl: "今日调整带来的额外毛利",
+    perDay: "/天",
+    heroNote: (lo, hi) => `90% 区间 ${lo} 至 ${hi}。预算稳定后的模型估计值。`,
+    tSpend: "付费广告花费", tSpendNote: (b) => `另有 Google 品牌词维持 ${b}/天`,
+    tCash: "留存为现金", tCashNote: (v) => `30 天约 ${v}`,
+    tMer: "全店 MER", tMerNote: (a, l) => `近 7 天实际 ${a}。模型：各渠道到位后 ${l}`,
+    tClaim: "平台自报虚高", tClaimNote: "近 7 天广告平台自报销售额 / Shopify 全店销售额",
+    actH: "今日行动",
+    actSub: "每项调整都附带依据数字、触发的约束，以及为什么没有做得更多。",
+    up: "加预算", down: "减预算", hold: "维持",
+    rPlat: "平台自报", rAvg: "真实平均", rNext: "下一块钱",
+    rTip: "ROAS 以 Shopify 净销售额为准。下一块钱一行的横条为 90% 区间。",
+    be: "保本线",
+    pProf: (p) => `下一块钱盈利的概率 ${p}`,
+    limited: "约束",
+    portH: "总预算",
+    todoH: "今日广告后台操作清单",
+    todoSub: "约 2 分钟。勾选状态仅保存在本浏览器。",
+    gBudgets: "渠道预算", gAdv: "Meta 软文",
+    tdSet: (c, v, f) => `将 ${c} 日预算设为 ${v}（当前 ${f}）`,
+    tdKeep: (c, v) => `${c} 维持 ${v}/天`,
+    tdOff: (id, t) => `关停 ${id}《${t}》`,
+    tdPause: (id, t) => `暂停 ${id}《${t}》`,
+    tdAlloc: (id, t, v) => `${id}《${t}》设为 ${v}/天`,
+    insH: "数据洞察",
+    sev: { critical: "正在亏钱", warn: "需关注", opportunity: "机会", info: "提示" },
+    curH: "各渠道的利润峰值在哪里",
+    curSub: "在不同花费水平下，渠道扣除自身广告费后每天贡献的毛利。阴影为 90% 区间。越过峰值后，多花的钱都在亏损。",
+    lgNow: "当前花费", lgToday: "今日预算", lgPeak: "利润峰值",
+    peak: "峰值", axSpend: "日花费", axProfit: "扣除广告费后的毛利，$/天",
+    tipSpend: "花费", tipProfit: "扣广告费后毛利", tipRange: "90% 区间",
+    raceH: "Meta 软文赛马",
+    raceSub: (b) => `今日 ${b} 的 Meta 预算在各篇预售软文间的分配。横条为各软文 ROAS 的 95% 区间；若区间上限仍低于保本线，立即关停。`,
+    act: { SCALE: "放量", KEEP: "保持", EXPLORE: "探索", PAUSE: "暂停", KILL: "关停" },
+    raceMeta: (v, c, r, o, s, d) => `${v} 次浏览 · 出站率 ${c} · 购买率 ${r} · ${o} 单 · ${d} 天花费 ${s}`,
+    ofMeta: "Meta 预算占比",
+    newTag: "AI 新稿",
+    raceNote: (e) => `${e} 的 Meta 预算留给新软文试错，其余按各软文“成为最优”的概率分配（汤普森采样）。很少胜出的软文直接暂停，而不是每天只跑几美元。`,
+    tipCtr: "出站点击率", tipCvr: "结账购买率", tipBest: "成为最优的概率", tipAbove: "高于保本线的概率", tipCI: "ROAS 95% 区间",
+    planH: "未来 30 天",
+    planSub: "按计划执行时，每个渠道每天最多调整 15%，直至到达目标。维持中的渠道在数据更明确之前保持不动。",
+    glideH: "各渠道日预算", glideCap: "未来 10 天",
+    cumH: "累计额外毛利", cumCap: (m, lo, hi) => `预计第 30 天累计 ${m}（90% 区间 ${lo} 至 ${hi}）`,
+    day: "第", today: "今天",
+    histH: "过去 30 天",
+    truthH: "平台自报 vs. Shopify 实际入账",
+    truthCap: "各平台自报销售额加总超过店铺实际成交，因此所有模型一律以 Shopify 净销售额为准。",
+    lgShop: "Shopify 净销售额", lgClaim: "各平台自报销售额合计",
+    spendH: "各渠道每日广告花费", spendCap: "上一家代投在第二、三周把 Meta 预算拉高了约 50%。",
+    brand: "Google 品牌词",
+    audH: "审计底稿",
+    audSub: "以上所有数字均来自下列拟合参数。每个参数都有明确的物理含义，可以人工复核。",
+    thCh: "渠道", thP: "参数", thMean: "含义", thPrior: "行业基准先验", thFit: "拟合值（90% 区间）",
+    mean: { V: "天花板：该渠道每天最多能带来的增量销售额", K: "达到一半天花板时的日花费", half_life: "广告效果衰减一半所需天数" },
+    unit: { V: "$/天", K: "$/天", half_life: "天" },
+    fitH: "模型拟合", fR2: "解释方差（R²）", fMape: "日均误差", fDays: "数据天数", fDraws: "后验抽样次数",
+    fBrand: "品牌词成交（保留在真值中，不归功品牌词广告）", fBase: "非付费基线", fRun: "求解耗时",
+    chkH: "上线验证清单",
+    glH: "今日触发的规则",
+    foot: (r) => `虚构店铺的示例数据，数字仅作演示。模型：各渠道几何 Adstock + Hill 饱和曲线（形状参数固定为 1），以行业基准为先验、拟合 Shopify 净销售额；不确定性来自 4,000 次后验抽样。软文采用两级 Beta-Bernoulli 模型（出站点击、结账购买）。求解耗时 ${r} 秒。`,
+    noData: "页面未嵌入求解结果。请运行 macro_solver.py 生成本页。",
+  },
+};
+
+const GLOSS = {
+  MAX_STEP_DAMPING_15_PERCENT: { en: "No channel moves more than 15% in a day. Bigger jumps reset the platform's delivery learning and push up CPMs.", zh: "单渠道单日调整不超过 15%。幅度过大会打乱平台学习期、推高 CPM。" },
+  HOLD_WITHIN_NOISE_BAND: { en: "The best budget is within 5% of today's. Changes that small are inside the data's day-to-day noise.", zh: "最优预算与当前差距不足 5%，属于数据日常波动。" },
+  LOW_CONFIDENCE_HOLD: { en: "We move money only when we are at least 80% sure of the direction. Below that, the channel holds and waits for more data.", zh: "只有在方向把握不低于 80% 时才调仓；否则维持不动，等待更多数据。" },
+  SEARCH_IS_SATURATED: { en: "Google can only spend more if there are searches it is missing. The increase is capped at the unserved search volume.", zh: "Google 只有在存在流失搜索时才值得加预算，增量以未覆盖的搜索量为上限。" },
+  CREATIVE_FATIGUE_FEEDBACK: { en: "When audiences see Meta ads too often or no article is clearly profitable, Meta budget cannot go up.", zh: "当 Meta 频次过高或没有明确盈利的软文时，禁止增加 Meta 预算。" },
+  BUDGET_CAP: { en: "Total spend never exceeds the ceiling you set.", zh: "总花费不超过客户设定的上限。" },
+  CAPITAL_PRESERVATION_TRIGGERED: { en: "Money taken out of one channel is kept as cash unless another channel can use it profitably today.", zh: "从某渠道撤出的资金，除非其他渠道今天能盈利地使用，否则留存为现金。" },
+  OPTIMUM_REACHED: { en: "The channel reaches its profit-maximizing budget today.", zh: "该渠道今日即到达利润最优预算。" },
+};
+
+const COLOR = { google_nonbrand: "var(--c-google)", meta: "var(--c-meta)", tiktok: "var(--c-tiktok)", google_brand: "var(--c-brand)" };
+let lang = "en";
+try { lang = localStorage.getItem("bp-lang") || ((navigator.language || "").startsWith("zh") ? "zh" : "en"); } catch (e) {}
+const t = (k) => T[lang][k];
+const L = (o) => (o ? (o[lang] ?? o.en) : "");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = (s, r = document) => r.querySelector(s);
+const usd = (v, d = 0) => (v < 0 ? "−" : "") + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const sUsd = (v) => (v >= 0 ? "+" : "−") + "$" + Math.abs(Math.round(v)).toLocaleString("en-US");
+const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
+const sPct = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
+const xx = (v) => v.toFixed(2) + "x";
+const chName = (id) => (id === "google_brand" ? t("brand") : L(D.channels.find((c) => c.id === id).label));
+
+function lin(d0, d1, r0, r1) { const f = (v) => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0); return f; }
+function niceStep(span, n) { const raw = span / n, mag = 10 ** Math.floor(Math.log10(raw)); for (const m of [1, 2, 2.5, 5, 10]) if (m * mag >= raw) return m * mag; return 10 * mag; }
+function ticks(a, b, n = 4) { const s = niceStep(b - a, n), out = []; for (let v = Math.ceil(a / s) * s; v <= b + 1e-9; v += s) out.push(+v.toFixed(6)); return out; }
+function path(xs, ys) { return xs.map((x, i) => (i ? "L" : "M") + x.toFixed(1) + "," + ys[i].toFixed(1)).join(""); }
+function band(xs, lo, hi) { return path(xs, hi) + xs.slice().reverse().map((x, i) => "L" + x.toFixed(1) + "," + lo[lo.length - 1 - i].toFixed(1)).join("") + "Z"; }
+function kfmt(v) { return Math.abs(v) >= 1000 ? (v / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k" : String(Math.round(v)); }
+
+/* tooltip */
+const tip = $("#tip");
+function showTip(html, e) {
+  tip.innerHTML = html; tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+function hideTip() { tip.hidden = true; }
+const trow = (label, val, color) => `<div class="tr"><span>${color ? `<i class="sw" style="background:${color}"></i>` : ""}${esc(label)}</span><b>${val}</b></div>`;
+
+/* crosshair for line charts: xs in viewBox units, series = [{ys, color}] */
+function crosshair(svg, xs, series, html) {
+  const ov = $(".ov", svg), xh = $(".xh", svg), vbw = svg.viewBox.baseVal.width;
+  const dots = series.map((s) => {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("r", 4.5); c.setAttribute("style", `fill:${s.color};stroke:var(--surface);stroke-width:2;opacity:0;pointer-events:none`);
+    svg.appendChild(c); return c;
+  });
+  const move = (e) => {
+    const r = svg.getBoundingClientRect(), px = ((e.clientX - r.left) * vbw) / r.width;
+    let bi = 0; xs.forEach((x, i) => { if (Math.abs(x - px) < Math.abs(xs[bi] - px)) bi = i; });
+    xh.setAttribute("x1", xs[bi]); xh.setAttribute("x2", xs[bi]); xh.style.opacity = 1;
+    dots.forEach((d, k) => { d.setAttribute("cx", xs[bi]); d.setAttribute("cy", series[k].ys[bi]); d.style.opacity = 1; });
+    showTip(html(bi), e);
+  };
+  ov.addEventListener("pointermove", move);
+  ov.addEventListener("pointerleave", () => { xh.style.opacity = 0; dots.forEach((d) => (d.style.opacity = 0)); hideTip(); });
+}
+
+/* ---------------------------------------------------------------- sections */
+function renderHeader() {
+  $("#crumb").innerHTML = `<b>${esc(t("card"))} · ${D.meta.card_date}</b><span>${esc(D.meta.store)}</span><span>${esc(t("window")(D.meta.data_from, D.meta.data_through, D.meta.n_days))}</span>`;
+  $("#badge").textContent = t("badge");
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", b.dataset.lang === lang);
+}
+
+function summary() {
+  const p = D.portfolio, k = D.kpis;
+  const [lo, med, hi] = p.profit_lift_today;
+  const merNow = k.mer_model_now[1], merDest = k.mer_model_destination[1];
+  return `<div class="summary">
+    <div class="hero"><span class="lbl">${esc(t("heroLbl"))}</span>
+      <span class="big">${sUsd(med)}<small>${t("perDay")}</small></span>
+      <span class="note">${esc(t("heroNote")(usd(lo), usd(hi)))}</span></div>
+    <div class="tile"><span class="lbl">${esc(t("tSpend"))}</span>
+      <span class="val num">${usd(p.current_total)}<span class="arrow">→</span>${usd(p.new_total)}</span>
+      <span class="note">${esc(t("tSpendNote")(usd(p.google_brand_spend)))}</span></div>
+    <div class="tile"><span class="lbl">${esc(t("tCash"))}</span>
+      <span class="val pos">${usd(p.capital_preserved_usd)}<small style="font-size:14px;font-weight:500">${t("perDay")}</small></span>
+      <span class="note">${esc(t("tCashNote")(usd(p.capital_preserved_usd * 30)))}</span></div>
+    <div class="tile"><span class="lbl">${esc(t("tMer"))}</span>
+      <span class="val">${merNow.toFixed(2)}<span class="arrow">→</span>${merDest.toFixed(2)}</span>
+      <span class="note">${esc(t("tMerNote")(k.mer_7d.toFixed(2), sPct(merDest / merNow - 1)))}</span></div>
+    <div class="tile"><span class="lbl">${esc(t("tClaim"))}</span>
+      <span class="val neg">${pct(k.platform_claimed_7d / k.shopify_net_7d)}</span>
+      <span class="note">${esc(t("tClaimNote"))}</span></div>
+  </div>`;
+}
+
+function roasStrip(c, maxX) {
+  const X = (v) => Math.min(100, (v / maxX) * 100).toFixed(2) + "%";
+  const be = D.meta.breakeven_mroas, col = COLOR[c.id];
+  const row = (label, v, inner) => `<span class="rl">${esc(label)}</span><div class="track"><span class="be" style="left:${X(be)}"></span>${inner}</div><span class="rv num">${xx(v)}</span>`;
+  const axis = [0, 1, 2, 3, 4, 5].filter((v) => v <= maxX).map((v) => (Math.abs(v - be) < 0.35 ? "" : `<span style="left:${X(v)}">${v}x</span>`)).join("");
+  return `<div class="roas" title="${esc(t("rTip"))}">
+    ${row(t("rPlat"), c.platform_roas, `<span class="dot hollow" style="left:${X(c.platform_roas)}"></span>`)}
+    ${row(t("rAvg"), c.avg_true_roas, `<span class="dot" style="left:${X(c.avg_true_roas)};background:var(--ink-2)"></span>`)}
+    ${row(t("rNext"), c.instantaneous_mroas, `<span class="ci" style="left:${X(c.mroas_ci90[0])};width:calc(${X(c.mroas_ci90[1])} - ${X(c.mroas_ci90[0])});background:color-mix(in srgb, ${col} 35%, transparent)"></span><span class="dot" style="left:${X(c.instantaneous_mroas)};background:${col}"></span>`)}
+    <div class="axisrow">${axis}<span class="bel" style="left:${X(be)}">${esc(t("be"))} ${xx(be)}</span></div>
+  </div>`;
+}
+
+function actions() {
+  const maxX = Math.ceil(Math.max(...D.channels.flatMap((c) => [c.platform_roas, c.mroas_ci90[1], c.avg_true_roas])) * 2 + 0.3) / 2;
+  const cards = D.channels.map((c) => {
+    const dir = c.direction, arrow = dir === "up" ? "↑" : dir === "down" ? "↓" : "=";
+    const deltaTxt = dir === "hold" ? "" : `<span class="delta num ${dir === "up" ? "pos" : "neg"}">${sUsd(c.delta)} (${sPct(c.delta_pct)})</span>`;
+    return `<article class="card">
+      <div class="card-top"><span class="chan"><i class="sw" style="background:${COLOR[c.id]}"></i>${esc(L(c.label))}</span>
+        <span class="pill ${dir}">${arrow} ${esc(t(dir))}${dir === "hold" ? "" : " " + pct(Math.abs(c.delta_pct))}</span></div>
+      <div class="budget num">${dir === "hold" ? "" : `<span class="from">${usd(c.current)}</span>`}<span class="to">${usd(c.target)}</span><span class="per">${t("perDay")}</span>${deltaTxt}</div>
+      ${roasStrip(c, maxX)}
+      <p class="why">${esc(L(c.cfo_explanation))}</p>
+      <p class="whynot">${esc(L(c.why_not))}</p>
+      <div class="meta-line"><span>${esc(t("limited"))}</span><span class="code">${c.binding_constraint}</span><span>${esc(t("pProf")(pct(c.p_profitable)))}</span></div>
+    </article>`;
+  }).join("");
+
+  const p = D.portfolio, tot = p.current_total;
+  const segs = D.channels.map((c) => `<span style="width:${(c.target / tot) * 100}%;background:${COLOR[c.id]}" title="${esc(L(c.label))} ${usd(c.target)}"></span>`).join("")
+    + (p.capital_preserved_usd > 0.5 ? `<span style="width:${(p.capital_preserved_usd / tot) * 100}%;background:repeating-linear-gradient(135deg, var(--good) 0 2px, transparent 2px 6px)" title="${esc(t("tCash"))} ${usd(p.capital_preserved_usd)}"></span>` : "");
+  const legend = D.channels.map((c) => `<span><i style="background:${COLOR[c.id]}"></i>${esc(L(c.label))} ${usd(c.target)}</span>`).join("")
+    + (p.capital_preserved_usd > 0.5 ? `<span><i style="background:repeating-linear-gradient(135deg, var(--good) 0 2px, transparent 2px 5px)"></i>${esc(t("tCash"))} ${usd(p.capital_preserved_usd)}</span>` : "");
+  const portfolio = `<div class="panel portfolio">
+    <div class="card-top"><h3>${esc(t("portH"))}</h3>${p.constraints.map((k) => `<span class="code">${k}</span>`).join("")}</div>
+    <div class="bar" role="img" aria-label="${esc(L(p.text))}">${segs}</div>
+    <div class="legend">${legend}</div>
+    <p class="why">${esc(L(p.text))}</p>
+    <p class="whynot">${esc(L(p.why_not))}</p>
+  </div>`;
+
+  let todos = [`<li class="grp">${esc(t("gBudgets"))}</li>`];
+  D.channels.forEach((c) => todos.push(c.direction === "hold" ? t("tdKeep")(L(c.label), usd(c.target)) : t("tdSet")(L(c.label), usd(c.target), usd(c.current))));
+  todos.push(`<li class="grp">${esc(t("gAdv"))}</li>`);
+  const order = { KILL: 0, PAUSE: 1, SCALE: 2, KEEP: 3, EXPLORE: 4 };
+  D.advertorials.slice().sort((a, b) => order[a.action] - order[b.action]).forEach((a) => {
+    const ti = L(a.title);
+    todos.push(a.action === "KILL" ? t("tdOff")(a.id, ti) : a.action === "PAUSE" ? t("tdPause")(a.id, ti) : t("tdAlloc")(a.id, ti, usd(a.budget)));
+  });
+  let n = 0;
+  const todoHtml = todos.map((x) => (x.startsWith("<li") ? x : `<li><label><input type="checkbox" id="todo-${D.meta.card_date}-${n++}"><span>${esc(x)}</span></label></li>`)).join("");
+  const todo = `<div class="panel"><h3>${esc(t("todoH"))}</h3><p class="sub" style="font-size:12.5px">${esc(t("todoSub"))}</p><ul class="todo">${todoHtml}</ul></div>`;
+
+  return `<section id="actions"><div class="head"><div><h2>${esc(t("actH"))}</h2><p class="sub">${esc(t("actSub"))}</p></div></div>
+    <div class="cards">${cards}</div><div class="below">${portfolio}${todo}</div></section>`;
+}
+
+function insights() {
+  return `<section id="insights"><div class="head"><h2>${esc(t("insH"))}</h2></div><div class="insights">
+    ${D.insights.map((i) => `<div class="ins"><span class="sev ${i.severity}">${esc(t("sev")[i.severity])}</span><p>${esc(L(i))}</p></div>`).join("")}
+  </div></section>`;
+}
+
+function profitCurve(c) {
+  const W = 360, H = 220, m = { l: 46, r: 14, t: 18, b: 34 };
+  const xs = c.curve.x, lo = c.curve.lo, med = c.curve.med, hi = c.curve.hi;
+  const ymin = Math.min(0, ...lo), ymax = Math.max(...hi);
+  const yt = ticks(ymin, ymax, 4), y0 = Math.min(ymin, yt[0]), y1 = Math.max(ymax, yt[yt.length - 1]);
+  const X = lin(0, xs[xs.length - 1], m.l, W - m.r), Y = lin(y0, y1, H - m.b, m.t);
+  const xt = ticks(0, xs[xs.length - 1], 4);
+  const px = xs.map(X), col = COLOR[c.id];
+  const interp = (v) => { for (let i = 1; i < xs.length; i++) if (xs[i] >= v) { const f = (v - xs[i - 1]) / (xs[i] - xs[i - 1]); return med[i - 1] + f * (med[i] - med[i - 1]); } return med[med.length - 1]; };
+  const cur = c.current, tgt = c.target, pk = c.x_opt;
+  let g = "";
+  yt.forEach((v) => { g += `<line class="${v === 0 ? "base" : "grid"}" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 6}" y="${Y(v) + 3.5}" text-anchor="end">${v < 0 ? "−" : ""}$${kfmt(Math.abs(v))}</text>`; });
+  xt.forEach((v) => { g += `<text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle">$${kfmt(v)}</text>`; });
+  g += `<text x="${W - m.r}" y="${H - 4}" text-anchor="end">${esc(t("axSpend"))} →</text>`;
+  g += `<path d="${band(px, lo.map(Y), hi.map(Y))}" style="fill:${col};fill-opacity:.13"/>`;
+  g += `<path d="${path(px, med.map(Y))}" style="fill:none;stroke:${col};stroke-width:2;stroke-linejoin:round"/>`;
+  const pkY = Y(interp(pk));
+  g += `<line x1="${X(pk)}" x2="${X(pk)}" y1="${pkY}" y2="${m.t - 2}" style="stroke:var(--ink-2);stroke-width:1"/>`;
+  g += `<text x="${X(pk)}" y="${m.t - 6}" text-anchor="${X(pk) > W - 70 ? "end" : "middle"}" class="lbl-ink">${esc(t("peak"))} ${usd(pk)}</text>`;
+  g += `<rect x="${X(pk) - 4}" y="${pkY - 4}" width="8" height="8" transform="rotate(45 ${X(pk)} ${pkY})" style="fill:var(--ink);stroke:var(--surface);stroke-width:2"/>`;
+  g += `<circle cx="${X(cur)}" cy="${Y(interp(cur))}" r="5" style="fill:var(--surface);stroke:var(--ink);stroke-width:2"/>`;
+  if (Math.abs(tgt - cur) > 1) {
+    g += `<path d="M${X(cur)},${Y(interp(cur))} L${X(tgt)},${Y(interp(tgt))}" style="stroke:var(--ink);stroke-width:1.5;fill:none" marker-end="url(#arr-${c.id})"/>`;
+    g += `<circle cx="${X(tgt)}" cy="${Y(interp(tgt))}" r="5" style="fill:${col};stroke:var(--surface);stroke-width:2"/>`;
+  }
+  g += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}"/><rect class="ov" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/>`;
+  return `<div class="chart-card"><div class="card-top"><span class="chan"><i class="sw" style="background:${col}"></i>${esc(L(c.label))}</span><span class="pill ${c.direction}">${c.direction === "up" ? "↑" : c.direction === "down" ? "↓" : "="} ${esc(t(c.direction))}</span></div>
+    <svg class="ch" id="pc-${c.id}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L(c.label))}: ${esc(t("peak"))} ${usd(pk)}, ${esc(t("lgNow"))} ${usd(cur)}">
+      <defs><marker id="arr-${c.id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 Z" style="fill:var(--ink)"/></marker></defs>${g}</svg>
+    <div class="cap">${esc(t("axProfit"))}</div></div>`;
+}
+
+function curves() {
+  return `<section id="curves"><div class="head"><div><h2>${esc(t("curH"))}</h2><p class="sub">${esc(t("curSub"))}</p></div>
+    <div class="legend"><span><i style="background:var(--surface);border:2px solid var(--ink);border-radius:50%"></i>${esc(t("lgNow"))}</span><span><i style="background:var(--ink-2);border-radius:50%"></i>${esc(t("lgToday"))}</span><span><i style="background:var(--ink);transform:rotate(45deg) scale(.8);border-radius:1px"></i>${esc(t("lgPeak"))}</span></div></div>
+    <div class="multiples">${D.channels.map(profitCurve).join("")}</div></section>`;
+}
+function bindCurves() {
+  D.channels.forEach((c) => {
+    const svg = $("#pc-" + c.id), W = 360, m = { l: 46, r: 14 };
+    const xs = c.curve.x, X = lin(0, xs[xs.length - 1], m.l, W - m.r);
+    const ys = []; // dot follows the median curve
+    const H = 220, mt = 18, mb = 34, lo = c.curve.lo, hi = c.curve.hi, med = c.curve.med;
+    const ymin = Math.min(0, ...lo), ymax = Math.max(...hi), yt = ticks(ymin, ymax, 4);
+    const Y = lin(Math.min(ymin, yt[0]), Math.max(ymax, yt[yt.length - 1]), H - mb, mt);
+    med.forEach((v) => ys.push(Y(v)));
+    crosshair(svg, xs.map(X), [{ ys, color: COLOR[c.id] }], (i) =>
+      `<div class="tt">${esc(L(c.label))}</div>${trow(t("tipSpend"), usd(xs[i]) + t("perDay"))}${trow(t("tipProfit"), usd(med[i]))}${trow(t("tipRange"), usd(lo[i]) + " – " + usd(hi[i]))}`);
+  });
+}
+
+function race() {
+  const be = D.meta.breakeven_mroas;
+  const maxX = Math.ceil(Math.max(...D.advertorials.map((a) => a.roas.hi)) * 2) / 2;
+  const X = (v) => ((v / maxX) * 100).toFixed(2) + "%";
+  const colFor = { SCALE: "var(--good)", EXPLORE: "var(--info)", KEEP: "var(--ink-2)", PAUSE: "var(--muted)", KILL: "var(--crit)" };
+  const rows = D.advertorials.map((a, i) => `<div class="race-row" data-i="${i}">
+    <div class="t"><span class="act ${a.action}">${esc(t("act")[a.action])}</span><b>${a.id} · ${esc(L(a.title))}</b>
+      <small class="num">${a.source.startsWith("AI") ? esc(t("newTag")) + " · " : ""}${esc(t("raceMeta")(a.lp_views.toLocaleString("en-US"), pct(a.ctr_adv, 1), pct(a.cvr_site, 1), a.purchases, usd(a.spend), a.days_live))}</small></div>
+    <div class="track"><span class="be" style="left:${X(be)}"></span>
+      <span class="ci" style="left:${X(a.roas.lo)};width:calc(${X(a.roas.hi)} - ${X(a.roas.lo)});height:6px;margin-top:-3px;border-radius:3px;background:color-mix(in srgb, ${colFor[a.action]} 40%, transparent)"></span>
+      <span class="dot" style="left:${X(a.roas.med)};background:${colFor[a.action]}"></span></div>
+    <div class="alloc num"><b>${a.budget > 0.5 ? usd(a.budget) + `<small style="display:inline;font-weight:400">${t("perDay")}</small>` : "—"}</b><small>${pct(a.share)} ${esc(t("ofMeta"))}</small></div>
+  </div>`).join("");
+  const axis = ticks(0, maxX, 4).map((v) => (Math.abs(v - be) < 0.3 ? "" : `<span style="left:${X(v)}">${v}x</span>`)).join("") + `<span class="bel" style="left:${X(be)}">${esc(t("be"))} ${xx(be)}</span>`;
+  return `<section id="race"><div class="head"><div><h2>${esc(t("raceH"))}</h2><p class="sub">${esc(t("raceSub")(usd(D.micro_feedback.meta_budget)))}</p></div></div>
+    <div class="panel race">${rows}<div class="race-axis"><div class="axisrow">${axis}</div></div>
+    <p class="sub" style="font-size:12.5px;margin-top:10px">${esc(t("raceNote")(pct(D.advertorials.filter((a) => a.action === "EXPLORE").reduce((s, a) => s + a.share, 0))))}</p></div></section>`;
+}
+function bindRace() {
+  document.querySelectorAll(".race-row").forEach((row) => {
+    const a = D.advertorials[+row.dataset.i];
+    row.addEventListener("pointermove", (e) => showTip(`<div class="tt">${a.id}</div>${trow(t("tipCI"), xx(a.roas.lo) + " – " + xx(a.roas.hi))}${trow(t("tipAbove"), pct(a.p_above_breakeven))}${trow(t("tipBest"), a.mature && !a.killed ? pct(a.p_best) : "—")}${trow(t("tipCtr"), pct(a.ctr_adv, 1))}${trow(t("tipCvr"), pct(a.cvr_site, 1))}`, e));
+    row.addEventListener("pointerleave", hideTip);
+  });
+}
+
+function lineFrame(W, H, m, xDom, yDom, xtickFn, ytickFmt, ytN = 4) {
+  const X = lin(xDom[0], xDom[1], m.l, W - m.r);
+  const yt = ticks(yDom[0], yDom[1], ytN), y0 = Math.min(yDom[0], yt[0]), y1 = Math.max(yDom[1], yt[yt.length - 1]);
+  const Y = lin(y0, y1, H - m.b, m.t);
+  let g = "";
+  yt.forEach((v) => { g += `<line class="${v === y0 ? "base" : "grid"}" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 6}" y="${Y(v) + 3.5}" text-anchor="end">${ytickFmt(v)}</text>`; });
+  g += xtickFn(X, H - m.b + 16);
+  return { X, Y, g, close: `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}"/><rect class="ov" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/>` };
+}
+
+function plan() {
+  const W = 520, H = 250, m = { l: 46, r: 120, t: 12, b: 30 };
+  const n = D.channels[0].glide.length;
+  const ymax = Math.max(...D.channels.flatMap((c) => c.glide)) * 1.08;
+  const f = lineFrame(W, H, m, [0, n - 1], [0, ymax], (X, y) => [0, 2, 4, 6, 8, 10].filter((d) => d < n).map((d) => `<text x="${X(d)}" y="${y}" text-anchor="middle">${d === 0 ? esc(t("today")) : (lang === "zh" ? `第${d}天` : `${t("day")} ${d}`)}</text>`).join(""), (v) => "$" + kfmt(v));
+  let g = f.g;
+  const ends = D.channels.map((c) => ({ c, y: f.Y(c.glide[n - 1]) })).sort((a, b) => a.y - b.y);
+  ends[0].ly = ends[0].y;
+  for (let i = 1; i < ends.length; i++) ends[i].ly = Math.max(ends[i].y, ends[i - 1].ly + 14);
+  D.channels.forEach((c) => { g += `<path d="${path(c.glide.map((_, i) => f.X(i)), c.glide.map(f.Y))}" style="fill:none;stroke:${COLOR[c.id]};stroke-width:2;stroke-linejoin:round"/><circle cx="${f.X(n - 1)}" cy="${f.Y(c.glide[n - 1])}" r="4" style="fill:${COLOR[c.id]};stroke:var(--surface);stroke-width:2"/>`; });
+  ends.forEach((e) => { g += `<text x="${f.X(n - 1) + 10}" y="${e.ly + 4}" class="lbl-2">${esc(L(e.c.label).replace(" (non-brand)", "").replace("（非品牌词）", ""))} ${usd(e.c.glide[n - 1])}</text>`; });
+  const glide = `<svg class="ch" id="glide" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("glideH"))}">${g}${f.close}</svg>`;
+
+  const cum = D.projection.cum_lift, N = cum.med.length, days = cum.med.map((_, i) => i + 1);
+  const W2 = 520, m2 = { l: 52, r: 70, t: 12, b: 30 };
+  const f2 = lineFrame(W2, H, m2, [1, N], [Math.min(0, ...cum.lo), Math.max(...cum.hi)], (X, y) => [1, 10, 20, 30].map((d) => `<text x="${X(d)}" y="${y}" text-anchor="middle">${lang === "zh" ? `第${d}天` : `${t("day")} ${d}`}</text>`).join(""), (v) => (v < 0 ? "−$" : "$") + kfmt(Math.abs(v)));
+  const px = days.map(f2.X);
+  let g2 = f2.g;
+  if (Math.min(...cum.lo) < 0) g2 += `<line class="base" x1="${m2.l}" x2="${W2 - m2.r}" y1="${f2.Y(0)}" y2="${f2.Y(0)}"/>`;
+  g2 += `<path d="${band(px, cum.lo.map(f2.Y), cum.hi.map(f2.Y))}" style="fill:var(--good);fill-opacity:.12"/>`;
+  g2 += `<path d="${path(px, cum.med.map(f2.Y))}" style="fill:none;stroke:var(--good);stroke-width:2"/>`;
+  g2 += `<circle cx="${px[N - 1]}" cy="${f2.Y(cum.med[N - 1])}" r="4.5" style="fill:var(--good);stroke:var(--surface);stroke-width:2"/><text x="${px[N - 1] + 9}" y="${f2.Y(cum.med[N - 1]) + 4}" class="lbl-ink">${sUsd(cum.med[N - 1])}</text>`;
+  const cumSvg = `<svg class="ch" id="cum" viewBox="0 0 ${W2} ${H}" role="img" aria-label="${esc(t("cumCap")(usd(cum.med[N - 1]), usd(cum.lo[N - 1]), usd(cum.hi[N - 1])))}">${g2}${f2.close}</svg>`;
+
+  return `<section id="plan"><div class="head"><div><h2>${esc(t("planH"))}</h2><p class="sub">${esc(t("planSub"))}</p></div></div>
+    <div class="two">
+      <div class="chart-card"><h3>${esc(t("glideH"))}</h3><div class="legend">${D.channels.map((c) => `<span><i class="line" style="background:${COLOR[c.id]}"></i>${esc(L(c.label))}</span>`).join("")}</div>${glide}<div class="cap">${esc(t("glideCap"))}</div></div>
+      <div class="chart-card"><h3>${esc(t("cumH"))}</h3><div class="cap">${esc(t("cumCap")(sUsd(cum.med[N - 1]), usd(cum.lo[N - 1]), usd(cum.hi[N - 1])))}</div>${cumSvg}</div>
+    </div></section>`;
+}
+function bindPlan() {
+  const W = 520, H = 250, m = { l: 46, r: 120, t: 12, b: 30 }, n = D.channels[0].glide.length;
+  const ymax = Math.max(...D.channels.flatMap((c) => c.glide)) * 1.08;
+  const f = lineFrame(W, H, m, [0, n - 1], [0, ymax], () => "", (v) => v);
+  const xs = D.channels[0].glide.map((_, i) => f.X(i));
+  crosshair($("#glide"), xs, D.channels.map((c) => ({ ys: c.glide.map(f.Y), color: COLOR[c.id] })), (i) =>
+    `<div class="tt">${i === 0 ? esc(t("today")) : (lang === "zh" ? `第${i}天` : `${t("day")} ${i}`)}</div>` + D.channels.map((c) => trow(L(c.label), usd(c.glide[i]), COLOR[c.id])).join(""));
+  const cum = D.projection.cum_lift, N = cum.med.length, m2 = { l: 52, r: 70, t: 12, b: 30 };
+  const f2 = lineFrame(520, H, m2, [1, N], [Math.min(0, ...cum.lo), Math.max(...cum.hi)], () => "", (v) => v);
+  crosshair($("#cum"), cum.med.map((_, i) => f2.X(i + 1)), [{ ys: cum.med.map(f2.Y), color: "var(--good)" }], (i) =>
+    `<div class="tt">${lang === "zh" ? `第${i + 1}天` : `${t("day")} ${i + 1}`}</div>${trow(t("cumH"), sUsd(cum.med[i]))}${trow(t("tipRange"), usd(cum.lo[i]) + " – " + usd(cum.hi[i]))}`);
+}
+
+function history() {
+  const tr = D.trend, n = tr.dates.length, W = 520, H = 250;
+  const md = (d) => d.slice(5).replace("-", "/");
+  const xt = (X, y) => [0, 7, 14, 21, n - 1].map((i) => `<text x="${X(i)}" y="${y}" text-anchor="middle">${md(tr.dates[i])}</text>`).join("");
+  const m = { l: 46, r: 16, t: 12, b: 30 };
+  const all = tr.net_sales.concat(tr.platform_claimed);
+  const f = lineFrame(W, H, m, [0, n - 1], [Math.min(...all) * 0.9, Math.max(...all) * 1.04], xt, (v) => "$" + kfmt(v));
+  const px = tr.dates.map((_, i) => f.X(i));
+  let g = f.g;
+  g += `<path d="${band(px, tr.net_sales.map(f.Y), tr.platform_claimed.map(f.Y))}" style="fill:var(--c-claim);fill-opacity:.08"/>`;
+  g += `<path d="${path(px, tr.platform_claimed.map(f.Y))}" style="fill:none;stroke:var(--c-claim);stroke-width:2"/>`;
+  g += `<path d="${path(px, tr.net_sales.map(f.Y))}" style="fill:none;stroke:var(--c-truth);stroke-width:2"/>`;
+  const truth = `<svg class="ch" id="truth" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("truthH"))}">${g}${f.close}</svg>`;
+
+  const keys = ["google_brand", "google_nonbrand", "meta", "tiktok"];
+  const tot = tr.dates.map((_, i) => keys.reduce((s, k) => s + tr.spend[k][i], 0));
+  const f2 = lineFrame(W, H, m, [-0.5, n - 0.5], [0, Math.max(...tot) * 1.05], xt, (v) => "$" + kfmt(v));
+  const bw = Math.min(24, (W - m.l - m.r) / n - 2);
+  let g2 = f2.g;
+  tr.dates.forEach((_, i) => {
+    let acc = 0;
+    keys.forEach((k, j) => {
+      const v = tr.spend[k][i], yTop = f2.Y(acc + v), yBot = f2.Y(acc), gap = j === 0 ? 0 : 2;
+      const h = Math.max(0, yBot - yTop - gap);
+      const top = j === keys.length - 1;
+      g2 += top
+        ? `<path d="M${f2.X(i) - bw / 2},${yBot - gap} V${yTop + 2} Q${f2.X(i) - bw / 2},${yTop} ${f2.X(i) - bw / 2 + 2},${yTop} H${f2.X(i) + bw / 2 - 2} Q${f2.X(i) + bw / 2},${yTop} ${f2.X(i) + bw / 2},${yTop + 2} V${yBot - gap} Z" style="fill:${COLOR[k]}"/>`
+        : `<rect x="${f2.X(i) - bw / 2}" y="${yTop}" width="${bw}" height="${h}" style="fill:${COLOR[k]}"/>`;
+      acc += v;
+    });
+  });
+  g2 += `<rect class="ov" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/>`;
+  const spend = `<svg class="ch" id="spend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("spendH"))}">${g2}<line class="xh" x1="0" x2="0" y1="0" y2="0"/></svg>`;
+
+  return `<section id="history"><div class="head"><h2>${esc(t("histH"))}</h2></div><div class="two">
+    <div class="chart-card"><h3>${esc(t("truthH"))}</h3><div class="legend"><span><i class="line" style="background:var(--c-truth)"></i>${esc(t("lgShop"))}</span><span><i class="line" style="background:var(--c-claim)"></i>${esc(t("lgClaim"))}</span></div>${truth}<div class="cap">${esc(t("truthCap"))}</div></div>
+    <div class="chart-card"><h3>${esc(t("spendH"))}</h3><div class="legend">${keys.slice().reverse().map((k) => `<span><i style="background:${COLOR[k]}"></i>${esc(chName(k))}</span>`).join("")}</div>${spend}<div class="cap">${esc(t("spendCap"))}</div></div>
+  </div></section>`;
+}
+function bindHistory() {
+  const tr = D.trend, n = tr.dates.length, W = 520, H = 250, m = { l: 46, r: 16, t: 12, b: 30 };
+  const all = tr.net_sales.concat(tr.platform_claimed);
+  const f = lineFrame(W, H, m, [0, n - 1], [Math.min(...all) * 0.9, Math.max(...all) * 1.04], () => "", (v) => v);
+  crosshair($("#truth"), tr.dates.map((_, i) => f.X(i)), [{ ys: tr.net_sales.map(f.Y), color: "var(--c-truth)" }, { ys: tr.platform_claimed.map(f.Y), color: "var(--c-claim)" }], (i) =>
+    `<div class="tt">${tr.dates[i]}</div>${trow(t("lgShop"), usd(tr.net_sales[i]), "var(--c-truth)")}${trow(t("lgClaim"), usd(tr.platform_claimed[i]), "var(--c-claim)")}`);
+  const keys = ["tiktok", "meta", "google_nonbrand", "google_brand"];
+  const svg = $("#spend"), X = lin(-0.5, n - 0.5, m.l, W - m.r);
+  $(".ov", svg).addEventListener("pointermove", (e) => {
+    const r = svg.getBoundingClientRect(), px = ((e.clientX - r.left) * W) / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round(((px - m.l) / (W - m.l - m.r)) * n - 0.5)));
+    showTip(`<div class="tt">${tr.dates[i]}</div>` + keys.map((k) => trow(chName(k), usd(tr.spend[k][i]), COLOR[k])).join(""), e);
+  });
+  $(".ov", svg).addEventListener("pointerleave", hideTip);
+}
+
+function audit() {
+  const rows = D.channels.flatMap((c) => ["V", "K", "half_life"].map((k, j) => {
+    const p = c.params[k], d = k === "half_life" ? 1 : 0, f = (v) => (k === "half_life" ? v.toFixed(1) : usd(v));
+    return `<tr>${j === 0 ? `<td rowspan="3"><span class="chan"><i class="sw" style="background:${COLOR[c.id]}"></i>${esc(L(c.label))}</span></td>` : ""}
+      <td class="mono">${k === "half_life" ? "θ" : k}</td><td>${esc(t("mean")[k])} <span style="color:var(--muted)">(${t("unit")[k]})</span></td>
+      <td class="r num">${f(p.prior)}</td><td class="r num"><b style="font-weight:500">${f(p.med)}</b> <span style="color:var(--muted)">(${f(p.lo)}–${f(p.hi)})</span></td></tr>`;
+  })).join("");
+  const a = D.audit;
+  const used = new Set(D.channels.flatMap((c) => c.constraints).concat(D.portfolio.constraints));
+  const gloss = [...used].map((k) => `<div><span class="code" style="align-self:flex-start">${k}</span><p>${esc(L(GLOSS[k] || { en: k, zh: k }))}</p></div>`).join("");
+  return `<section id="audit"><div class="head"><div><h2>${esc(t("audH"))}</h2><p class="sub">${esc(t("audSub"))}</p></div></div>
+    <div class="panel tbl-wrap"><table><thead><tr><th>${esc(t("thCh"))}</th><th>${esc(t("thP"))}</th><th>${esc(t("thMean"))}</th><th class="r">${esc(t("thPrior"))}</th><th class="r">${esc(t("thFit"))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="below" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+      <div class="panel"><h3 style="margin-bottom:10px">${esc(t("fitH"))}</h3><dl class="kv num" style="margin:0">
+        <dt>${esc(t("fR2"))}</dt><dd>${a.r2.toFixed(2)}</dd><dt>${esc(t("fMape"))}</dt><dd>${pct(a.mape, 1)}</dd>
+        <dt>${esc(t("fDays"))}</dt><dd>${D.meta.n_days}</dd><dt>${esc(t("fDraws"))}</dt><dd>${a.draws.toLocaleString("en-US")}</dd>
+        <dt>${esc(t("fBrand"))}</dt><dd>${usd(a.brand_search_revenue_usd)}</dd><dt>${esc(t("fBase"))}</dt><dd>${usd(a.base.med)}${t("perDay")}</dd>
+        <dt>${esc(t("fRun"))}</dt><dd>${D.meta.runtime_sec}s</dd></dl></div>
+      <div class="panel"><h3 style="margin-bottom:10px">${esc(t("chkH"))}</h3><ul class="checks">${a.checklist.map((c) => `<li><span class="ok" aria-label="pass">${c.pass ? "✓" : "✕"}</span><span>${esc(L(c.name))}</span></li>`).join("")}</ul></div>
+      <div class="panel"><h3 style="margin-bottom:10px">${esc(t("glH"))}</h3><div class="gloss">${gloss}</div></div>
+    </div></section>`;
+}
+
+function restoreTodos() {
+  document.querySelectorAll(".todo input").forEach((cb) => {
+    try { cb.checked = localStorage.getItem(cb.id) === "1"; } catch (e) {}
+    cb.addEventListener("change", () => { try { localStorage.setItem(cb.id, cb.checked ? "1" : "0"); } catch (e) {} });
+  });
+}
+
+function render() {
+  if (!D) { $("#app").innerHTML = `<p style="margin-top:40px">${esc(T[lang].noData)}</p>`; return; }
+  renderHeader();
+  $("#app").innerHTML = summary() + actions() + insights() + curves() + race() + plan() + history() + audit() + `<footer>${esc(t("foot")(D.meta.runtime_sec))}</footer>`;
+  bindCurves(); bindRace(); bindPlan(); bindHistory(); restoreTodos();
+}
+document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+  lang = b.dataset.lang; try { localStorage.setItem("bp-lang", lang); } catch (e) {} hideTip(); render();
+}));
+render();
+</script>

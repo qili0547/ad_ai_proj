@@ -1,0 +1,138 @@
+/* Step 1: Cold Start Lab (冷启动测款破冰) — Unified with Step 0 & Step 2 Design System */
+
+/* Touch-Friendly Slider + Stepper Grid */
+.cs-calc-body {
+  padding: 16px 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+}
+.cs-slider-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cs-slider-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+.cs-slider-top label {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.cs-slider-val {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.cs-stepper-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cs-step-adj {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  user-select: none;
+  transition: background .15s, border-color .15s;
+}
+.cs-step-adj:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.cs-step-adj:active {
+  transform: scale(0.96);
+}
+.cs-range {
+  flex: 1;
+  width: 100%;
+  height: 28px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Channel Allocation Bar inside Card 1 */
+.cs-alloc-strip {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cs-split-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+}
+.cs-split-bar .bar-meta { background: var(--c-meta); height: 100%; }
+.cs-split-bar .bar-google { background: var(--c-google); height: 100%; }
+
+/* Funnel Monitor Inputs inside Card 3 */
+.cs-monitor-bar {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cs-input-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 10px;
+}
+.cs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cs-field label {
+  font-size: 12px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.cs-field input {
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 14px;
+  padding: 8px 10px;
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--axis);
+  background: var(--surface-2);
+  color: var(--ink);
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .cs-calc-body {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+  .cs-input-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}

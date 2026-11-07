@@ -1,0 +1,20 @@
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Google Drive virtual shortcut files (cannot be read as raw bytes by Git on Windows)
+*.gdoc
+*.gsheet
+*.gslides
+desktop.ini

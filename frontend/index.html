@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>BudgetPilot Agency OS · Step 0 Health Check &amp; Step 1 BudgetPilot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/styles/healthcheck.css">
+  <link rel="stylesheet" href="/styles/coldstart.css">
+  <link rel="stylesheet" href="/styles/budgetpilot.css">
+  <link rel="stylesheet" href="/styles/backtest.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="brand-group">
+        <div class="mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="6" style="fill:var(--accent)"/>
+            <path d="M6 16 L10 11 L13 13.5 L18 7" style="fill:none;stroke:var(--accent-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/>
+          </svg>
+          <span>BudgetPilot OS</span>
+        </div>
+        <nav class="tab-bar" id="tab-nav" role="tablist" aria-label="Operating System Modules"></nav>
+      </div>
+
+      <div class="top-actions">
+        <span class="badge" id="mode-badge"></span>
+        <button type="button" class="btn-action" id="btn-snapshot">导出静态快照 (.html)</button>
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" id="lang-en" data-lang="en">EN</button>
+          <button type="button" id="lang-zh" data-lang="zh">中文</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="app" role="tabpanel"></main>
+  <div id="tip" hidden></div>
+
+  <!-- Core Shell Modules -->
+  <script src="/core/i18n.js"></script>
+  <script src="/core/registry.js"></script>
+  <script src="/core/snapshot.js"></script>
+
+  <!-- Independent Tab Modules (Step 0 -> Step 1 -> Step 2 -> Step 3) -->
+  <script src="/tabs/healthcheck.js"></script>
+  <script src="/tabs/coldstart.js"></script>
+  <script src="/tabs/budgetpilot.js"></script>
+  <script src="/tabs/backtest.js"></script>
+
+  <!-- Bootstrap Shell -->
+  <script src="/core/app.js"></script>
+</body>
+</html>
+
