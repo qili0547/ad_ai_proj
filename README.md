@@ -126,3 +126,4 @@ ad_ai_proj/
 3. **第 3 层 · 统一可折叠列表卡 (`.hc-cat-card`) 与明细行 (`.hc-item`)**：
    * 每一行包含：左侧 `▸` 展开箭头 + 状态胶囊 (`.hc-status-pill.pass/.warn/.fail/.pending`) + 标题；右侧为核心数值或 `✓ 标记完成` 按钮 (`.hc-mini-btn`)。
    * 点击行标题切换 `.expanded` 类，展开下方的 `.hc-item-details` 详情抽屉。
+
